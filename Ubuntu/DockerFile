@@ -1,0 +1,39 @@
+
+FROM ubuntu:latest
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Обновляем пакеты и ставим все нужные
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    locales \
+    vim \
+    iputils-ping \
+    curl \
+    less \
+    zsh \
+    sudo \
+    adduser \
+    && rm -rf /var/lib/apt/lists/*
+
+# Генерируем локали
+RUN locale-gen en_US.UTF-8 ru_RU.UTF-8
+
+# Устанавливаем локаль по умолчанию
+ENV LANG=ru_RU.UTF-8
+ENV LANGUAGE=ru_RU:en
+ENV LC_ALL=ru_RU.UTF-8
+
+# Создаём пользователя boss с паролем 3371 и добавляем в sudo
+RUN useradd -m -s /bin/bash boss \
+    && echo "boss:3371" | chpasswd \
+    && usermod -aG sudo boss
+
+# Устанавливаем рабочую директорию
+WORKDIR /home/boss
+
+# Переключаемся на пользователя boss
+USER boss
+
+# Запускаем zsh по умолчанию
+CMD ["/bin/zsh"]
+
